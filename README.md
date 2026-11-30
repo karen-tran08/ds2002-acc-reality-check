@@ -13,8 +13,8 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, sto
 
 ## Links
 
-- **Final notebook:** [`ACC Reality Check.ipynb`](ACC%20Reality%20Check.ipynb) <!-- TODO: match the final notebook's file name -->
-- **Live API:** https://USERNAME.pythonanywhere.com (interactive docs at [`/docs`](https://thecleaners.pythonanywhere.com/docs)) <!-- TODO -->
+- **Final notebook:** [`ACC Reality Check Starter.ipynb`](ACC%20Reality%20Check%20Starter.ipynb) ([open in Colab](https://colab.research.google.com/github/karen-tran08/ds2002-acc-reality-check/blob/main/ACC%20Reality%20Check%20Starter.ipynb))
+- **Live API:** https://thecleaners.pythonanywhere.com (interactive docs at [`/docs`](https://thecleaners.pythonanywhere.com/docs))
 - **Presentation video:** TODO: add the link (test it in a private browser window)
 - **Reflection:** Section 7 at the end of the final notebook
 
@@ -22,9 +22,9 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, sto
 
 | Source | URL | Pulls used for the final results |
 |---|---|---|
-| Bart Torvik team ratings (CSV) | https://barttorvik.com/2027_team_results.csv | Snapshots dated 2026-11-20, … <!-- TODO: list every snapshot date --> |
-| ESPN scoreboard (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | One file per date, 2026-11-01 through TODO |
-| ESPN game summary (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | One file per finished game |
+| Bart Torvik team ratings (CSV) | https://barttorvik.com/2027_team_results.csv | Five snapshots so far, dated 2026-11-20, 2026-11-22, 2026-11-24, 2026-11-27 and 2026-11-29; new snapshots twice a week until the final submission |
+| ESPN scoreboard (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | One file per date, 2026-11-01 through 2026-11-29 |
+| ESPN game summary (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | One file per finished game: 145 ACC games as of 2026-11-29 |
 
 Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings snapshot is downloaded in a browser and committed to `data/raw/torvik/torvik_YYYY-MM-DD.csv`, using the date it was downloaded. The notebook restores these files from this repository when it runs.
 
@@ -32,13 +32,16 @@ Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings 
 
 ```
 .
-├── ACC Reality Check.ipynb      final notebook: extract, transform, load, questions, decision log, API calls, reflection
+├── ACC Reality Check Starter.ipynb   final notebook: extract, transform, load, questions, decision log, API calls, reflection
 ├── acc.db                       the SQLite database the answers and the API come from
 ├── api/
 │   ├── main.py                  FastAPI application (reads only acc.db)
 │   └── requirements.txt
 ├── data/raw/torvik/             committed Torvik snapshots, one CSV per download date
-├── notebooks/08-capstone-acc/   studio and check-in notebooks
+├── scripts/
+│   └── build_box_scores.py      standalone script that builds team_games and player_games from ESPN summaries
+├── 2026-11-18 — Capstone Kickoff and First Pulls — Studio.ipynb             studio notebook
+├── 2026-11-20 — Capstone Proposal and Pipeline Setup — Check-In.ipynb       check-in notebook
 └── README.md
 ```
 
@@ -52,7 +55,7 @@ Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings 
    - downloads every ESPN scoreboard date from Nov 1 to today and a summary for every finished game, re-downloading only days that still had unfinished games,
    - builds the crosswalk and the reshaped tables, loads `acc.db`, and proves that a second load leaves every row count unchanged,
    - runs the six questions, draws the charts, and calls the live API for Chart 4.
-3. To add a new ratings snapshot: download the Torvik CSV in a browser, commit it as `data/raw/torvik/torvik_YYYY-MM-DD.csv`, add the date to `SNAPSHOT_DATES` in the notebook, and run all again.
+3. To add a new ratings snapshot: download the Torvik CSV in a browser, commit it as `data/raw/torvik/torvik_YYYY-MM-DD.csv`, add the date to `SNAPSHOT_DATES` in the notebook, and run all again. Check the crosswalk cell's "Still unmatched after fixes" line: only Adams State (not Division I) should be listed. If a new opponent appears there, add its ESPN and Torvik names to `MANUAL` (for example `'UConn': 'Connecticut'`).
 
 The pipeline uses Python 3 with `requests`, `pandas`, `numpy` and `matplotlib`, all preinstalled in Colab.
 
@@ -60,7 +63,7 @@ The pipeline uses Python 3 with `requests`, `pandas`, `numpy` and `matplotlib`, 
 
 | Table | One row per | Primary key | Contents |
 |---|---|---|---|
-| `teams` | team | `espn_id` | Every team in our games: ESPN id, ESPN name, Torvik name (empty for non-Division I teams), how it was matched, ACC flag |
+| `teams` | team | `espn_id` | Every team in our games: ESPN id, ESPN name, Torvik name (empty for non-Division I teams), how it was matched (automatic, manual fix, or unrated), ACC flag |
 | `team_crosswalk` | spelling | `source`, `source_name` | Which ESPN or Torvik spelling belongs to which ESPN team id |
 | `ratings` | team per snapshot date | `snapshot_date`, `torvik_name` | Torvik values for every Division I team on the day we downloaded them |
 | `games` | game | `game_id` | Eastern game date, UTC start time, home and away teams, both scores, neutral site, conference game |
@@ -71,7 +74,7 @@ Every table is loaded with `INSERT OR REPLACE`, so rerunning the pipeline replac
 
 ## The API
 
-Live at **https://USERNAME.pythonanywhere.com** <!-- TODO -->. It reads only `acc.db` and never contacts Torvik or ESPN. Every query uses `?` placeholders for values that come from a request.
+Live at **https://thecleaners.pythonanywhere.com**. It reads only `acc.db` and never contacts Torvik or ESPN. Every query uses `?` placeholders for values that come from a request.
 
 | Route | Returns |
 |---|---|
@@ -93,7 +96,7 @@ Live at **https://USERNAME.pythonanywhere.com** <!-- TODO -->. It reads only `ac
 
 ```bash
 cd ds2002-acc-reality-check && git pull
-pa website reload --domain USERNAME.pythonanywhere.com
+pa website reload --domain thecleaners.pythonanywhere.com
 ```
 
 ## Reflection
