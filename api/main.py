@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
+from datetime import datetime
 
 _HERE = Path(__file__).parent
 DB_PATH = Path(os.environ.get('ACC_DB') or next(
@@ -118,8 +119,10 @@ def team_detail(team: str):
 @app.get('/games')
 def games(date: str = Query(..., description='Eastern date, YYYY-MM-DD')):
     """Every game on that Eastern date with both teams and scores."""
-    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date):
-        raise HTTPException(status_code=400, detail='date must look like YYYY-MM-DD')
+    try:
+        datetime.strptime(date, '%Y-%m-%d')
+    except ValueError:
+        raise HTTPException(status_code=400, detail='date must be a real date in YYYY-MM-DD form')
     rows = query("""SELECT g.game_id, g.game_date_et AS date, h.espn_name AS home, g.home_score,
                            a.espn_name AS away, g.away_score, g.neutral_site
                     FROM games g
