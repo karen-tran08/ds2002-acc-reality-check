@@ -22,9 +22,9 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, sto
 
 | Source | URL | Pulls used for the final results |
 |---|---|---|
-| Bart Torvik team ratings (CSV) | https://barttorvik.com/2027_team_results.csv | Five snapshots so far, dated 2026-11-20, 2026-11-22, 2026-11-24, 2026-11-27 and 2026-11-29; new snapshots twice a week until the final submission |
-| ESPN scoreboard (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | One file per date, 2026-11-01 through 2026-11-29 |
-| ESPN game summary (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | One file per finished game: 145 ACC games as of 2026-11-29 |
+| Bart Torvik team ratings (CSV) | https://barttorvik.com/2027_team_results.csv | Nine snapshots, dated 2026-11-20, 2026-11-22, 2026-11-24, 2026-11-27, 2026-11-29, 2026-12-01, 2026-12-04, 2026-12-08 and 2026-12-11 |
+| ESPN scoreboard (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | One file per date, 2026-11-01 through 2026-12-10 |
+| ESPN game summary (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | One file per finished game: 190 ACC games as of 2026-12-10 |
 
 Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings snapshot is downloaded in a browser and committed to `data/raw/torvik/torvik_YYYY-MM-DD.csv`, using the date it was downloaded. The notebook restores these files from this repository when it runs.
 
@@ -38,8 +38,6 @@ Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings 
 │   ├── main.py                  FastAPI application (reads only acc.db)
 │   └── requirements.txt
 ├── data/raw/torvik/             committed Torvik snapshots, one CSV per download date
-├── scripts/
-│   └── build_box_scores.py      standalone script that builds team_games and player_games from ESPN summaries
 ├── 2026-11-18 — Capstone Kickoff and First Pulls — Studio.ipynb             studio notebook
 ├── 2026-11-20 — Capstone Proposal and Pipeline Setup — Check-In.ipynb       check-in notebook
 └── README.md
@@ -80,16 +78,17 @@ Live at **https://thecleaners.pythonanywhere.com**. It reads only `acc.db` and n
 |---|---|
 | `/teams` | All 18 ACC teams with record, efficiency margin, average opponent Barthag, and our label |
 | `/teams/{team}` | One team's summary and its last five games with opponent and margin. An unknown team returns **404** |
-| `/games?date=YYYY-MM-DD` | Every game on that Eastern date with both teams and scores. A malformed date returns **400** |
+| `/games?date=YYYY-MM-DD` | Every game on that Eastern date with both teams and scores. A malformed or impossible date returns **400** |
 | `/matchup?a=...&b=...` | Both teams' current ratings, which one is the favorite, and the gap between their efficiency margins |
 | `/leaders?stat=...` | ACC players ranked by `points`, `rebounds`, `assists`, `steals` or `blocks` per game. Any other value returns **400** |
 
-**Our labels** (`/teams`):
+**Our labels** (`/teams`), checked in this order:
 
 - **unbeaten, weak schedule:** no losses and average opponent Barthag below 0.35
 - **unbeaten, tested:** no losses against a stronger schedule
 - **better than its record:** top-5 efficiency margin but a winning percentage below .800
 - **tough schedule:** average opponent Barthag of 0.50 or higher
+- **record built on a weak schedule:** average opponent Barthag below 0.50 and a winning percentage that ranks 9 or more places above the team's efficiency margin (the same cutoff as Q1)
 - **as advertised:** everyone else
 
 **Updating the live site:** after pushing a new `acc.db`, open a Bash console on PythonAnywhere and run:
