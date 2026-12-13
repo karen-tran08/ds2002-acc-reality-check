@@ -56,8 +56,10 @@ WHERE t.is_acc = 1
 def add_labels(rows):
     """Our team's own short label for each team."""
     margins = sorted((r['eff_margin'] for r in rows), reverse=True)
+    win_pcts = sorted((r['win_pct'] for r in rows), reverse=True)
     for r in rows:
         margin_rank = margins.index(r['eff_margin']) + 1
+        win_rank = win_pcts.index(r['win_pct']) + 1
         if r['losses'] == 0 and r['avg_opp_barthag'] < 0.35:
             r['label'] = 'unbeaten, weak schedule'
         elif r['losses'] == 0:
@@ -66,6 +68,8 @@ def add_labels(rows):
             r['label'] = 'better than its record'
         elif r['avg_opp_barthag'] >= 0.5:
             r['label'] = 'tough schedule'
+        elif margin_rank - win_rank >= 9:   # same 9-place cutoff as Q1 in the notebook
+            r['label'] = 'record built on a weak schedule'
         else:
             r['label'] = 'as advertised'
         r['margin_rank'] = margin_rank
