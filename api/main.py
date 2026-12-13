@@ -1,6 +1,5 @@
 """ACC Reality Check API: reads only acc.db, never calls Torvik or ESPN."""
 import os
-import re
 import sqlite3
 from pathlib import Path
 
@@ -120,7 +119,8 @@ def team_detail(team: str):
 def games(date: str = Query(..., description='Eastern date, YYYY-MM-DD')):
     """Every game on that Eastern date with both teams and scores."""
     try:
-        datetime.strptime(date, '%Y-%m-%d')
+        if datetime.strptime(date, '%Y-%m-%d').strftime('%Y-%m-%d') != date:
+            raise ValueError('not zero-padded')   # e.g. 2026-11-1 would silently match no games
     except ValueError:
         raise HTTPException(status_code=400, detail='date must be a real date in YYYY-MM-DD form')
     rows = query("""SELECT g.game_id, g.game_date_et AS date, h.espn_name AS home, g.home_score,
