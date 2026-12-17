@@ -22,11 +22,18 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, sto
 
 | Source | URL | Pulls used for the final results |
 |---|---|---|
-| Bart Torvik team ratings (CSV) | https://barttorvik.com/2027_team_results.csv | Nine snapshots, dated 2026-11-20, 2026-11-22, 2026-11-24, 2026-11-27, 2026-11-29, 2026-12-01, 2026-12-04, 2026-12-08 and 2026-12-11 |
-| ESPN scoreboard (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | One file per date, 2026-11-01 through 2026-12-10 |
-| ESPN game summary (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | One file per finished game: 190 ACC games as of 2026-12-10 |
+| Bart Torvik team ratings (CSV) | https://barttorvik.com/2027_team_results.csv | Eleven snapshots, dated 2026-11-20, 2026-11-22, 2026-11-24, 2026-11-27, 2026-11-29, 2026-12-01, 2026-12-04, 2026-12-08, 2026-12-11, 2026-12-15 and 2026-12-17 (final) |
+| ESPN scoreboard (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=2&dates=YYYYMMDD&limit=200 | One file per date, 2026-11-01 through 2026-12-17 |
+| ESPN game summary (JSON) | https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=GAME_ID | One file per finished game: 214 ACC games, the last played on 2026-12-16 |
 
 Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings snapshot is downloaded in a browser and committed to `data/raw/torvik/torvik_YYYY-MM-DD.csv`, using the date it was downloaded. The notebook restores these files from this repository when it runs.
+
+## Main findings (final data, Dec 17)
+
+- **Record vs. play (Q1):** Pittsburgh (11-1) is the one ACC team whose record ranks 9 or more places above its efficiency margin (2nd in win%, 13th by margin). Louisville (8-4) is the clearest case the other way: 15th in win% but 4th by margin.
+- **Schedules (Q2, Q4):** Syracuse, Georgia Tech and Boston College have the three weakest schedules, and once opponents are accounted for their margins drop sharply. Boston College's three losses came against its three highest-rated opponents. Pittsburgh's gap is not a schedule effect: it has the fourth-hardest schedule and fell after a 93–59 loss to West Virginia.
+- **Close games and scoring (Q3, Q5):** Notre Dame and SMU lean most on close wins (3 of 10 wins each by 5 points or fewer). No ACC team gets a quarter of its points from one player, and three of the four best teams by margin (Duke, Miami and Louisville) are among the four least dependent on a single scorer.
+- **Does the rating predict the winner? (Q6):** The higher-rated team won 84 of 112 testable games (75.0%): all 43 where the two teams' Barthag ratings were 0.3 or more apart, but only 23 of 46 where they were within 0.1.
 
 ## Repository layout
 
@@ -53,7 +60,7 @@ Torvik returns `403 Forbidden` to scripted requests from Colab, so each ratings 
    - downloads every ESPN scoreboard date from Nov 1 to today and a summary for every finished game, re-downloading only days that still had unfinished games,
    - builds the crosswalk and the reshaped tables, loads `acc.db`, and proves that a second load leaves every row count unchanged,
    - runs the six questions, draws the charts, and calls the live API for Chart 4.
-3. To add a new ratings snapshot: download the Torvik CSV in a browser, commit it as `data/raw/torvik/torvik_YYYY-MM-DD.csv`, add the date to `SNAPSHOT_DATES` in the notebook, and run all again. Check the crosswalk cell's "Still unmatched after fixes" line: only Adams State (not Division I) should be listed. If a new opponent appears there, add its ESPN and Torvik names to `MANUAL` (for example `'UConn': 'Connecticut'`).
+3. To add a new ratings snapshot: download the Torvik CSV in a browser, commit it as `data/raw/torvik/torvik_YYYY-MM-DD.csv`, add the date to `SNAPSHOT_DATES` in the notebook, and run all again. Check the crosswalk cell's "Still unmatched after fixes" line: only Adams State (not Division I) should be listed. If a new opponent appears there, add its ESPN and Torvik names to `MANUAL` (for example `'UConn': 'Connecticut'` or `'Grambling': 'Grambling St.'`).
 
 The pipeline uses Python 3 with `requests`, `pandas`, `numpy` and `matplotlib`, all preinstalled in Colab.
 
