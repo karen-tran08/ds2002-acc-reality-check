@@ -15,7 +15,9 @@ We combine Bart Torvik's team ratings with ESPN game results and box scores, sto
 
 - **Final notebook:** [`ACC Reality Check Starter.ipynb`](ACC%20Reality%20Check%20Starter.ipynb) ([open in Colab](https://colab.research.google.com/github/karen-tran08/ds2002-acc-reality-check/blob/main/ACC%20Reality%20Check%20Starter.ipynb))
 - **Live API:** https://thecleaners.pythonanywhere.com (interactive docs at [`/docs`](https://thecleaners.pythonanywhere.com/docs))
-- **Presentation video:** TODO: add the link (test it in a private browser window)
+- **Presentation video:** [Recorded presentation](https://drive.google.com/file/d/1hkf_KRvthRRwSPX6m-kWZe5HHWgj4oTh/view?usp=sharing)
+- **Slides (PDF):** [ACC Reality Check Presentation.pdf](https://drive.google.com/file/d/1uA4ezADpOPgA070ieeSX_2JBORJXD7WI/view?usp=sharing)
+- **Demo video:** [Demo](https://drive.google.com/file/d/1b7CKvJiFqkXOy2OXkiddj2r-GMFbtYyZ/view?usp=sharing)
 - **Reflection:** Section 7 at the end of the final notebook
 
 ## Data sources
